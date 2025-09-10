@@ -1,0 +1,58 @@
+package com.example.smsentityextractor.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.smsentityextractor.data.repository.MLKitEntityExtractionRepository
+import com.example.smsentityextractor.domain.model.ExtractionResult
+import com.example.smsentityextractor.domain.repository.EntityExtractionRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class SMSEntityExtractorViewModel(
+    private val repository: EntityExtractionRepository = MLKitEntityExtractionRepository()
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(SMSEntityExtractorUiState())
+    val uiState: StateFlow<SMSEntityExtractorUiState> = _uiState.asStateFlow()
+
+    fun onSmsTextChanged(text: String) {
+        _uiState.value = _uiState.value.copy(
+            smsText = text,
+            extractionResult = ExtractionResult.Initial
+        )
+    }
+
+    fun extractEntities() {
+        val currentText = _uiState.value.smsText.trim()
+        
+        if (currentText.isEmpty()) {
+            _uiState.value = _uiState.value.copy(
+                extractionResult = ExtractionResult.Error(
+                    IllegalArgumentException("SMS text cannot be empty")
+                )
+            )
+            return
+        }
+
+        _uiState.value = _uiState.value.copy(extractionResult = ExtractionResult.Loading)
+
+        viewModelScope.launch {
+            val result = repository.extractEntities(currentText)
+            _uiState.value = _uiState.value.copy(extractionResult = result)
+        }
+    }
+
+    fun clearResults() {
+        _uiState.value = _uiState.value.copy(
+            smsText = "",
+            extractionResult = ExtractionResult.Initial
+        )
+    }
+}
+
+data class SMSEntityExtractorUiState(
+    val smsText: String = "",
+    val extractionResult: ExtractionResult = ExtractionResult.Initial
+)
