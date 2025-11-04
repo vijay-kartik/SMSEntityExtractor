@@ -24,13 +24,21 @@ class SMSEntityExtractorViewModel(
         )
     }
 
+    fun onSenderNameChanged(name: String) {
+        _uiState.value = _uiState.value.copy(
+            senderName = name,
+            extractionResult = ExtractionResult.Initial
+        )
+    }
+
     fun extractEntities() {
         val currentText = _uiState.value.smsText.trim()
-        
-        if (currentText.isEmpty()) {
+        val currentSender = _uiState.value.senderName.trim()
+
+        if (currentText.isEmpty() || currentSender.isEmpty()) {
             _uiState.value = _uiState.value.copy(
                 extractionResult = ExtractionResult.Error(
-                    IllegalArgumentException("SMS text cannot be empty")
+                    IllegalArgumentException("Please fill in both SMS text and sender name.")
                 )
             )
             return
@@ -50,6 +58,7 @@ class SMSEntityExtractorViewModel(
     fun clearResults() {
         _uiState.value = _uiState.value.copy(
             smsText = "",
+            senderName = "",
             extractionResult = ExtractionResult.Initial
         )
     }
@@ -57,6 +66,7 @@ class SMSEntityExtractorViewModel(
 
 data class SMSEntityExtractorUiState(
     val smsText: String = "",
+    val senderName: String = "",
     val extractionResult: ExtractionResult = ExtractionResult.Initial,
     val fullEntityString: String = ""
 )

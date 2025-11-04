@@ -63,6 +63,19 @@ fun SMSEntityExtractorScreen(
         )
         
         OutlinedTextField(
+            value = uiState.senderName,
+            onValueChange = viewModel::onSenderNameChanged,
+            label = { Text("Sender Name*") },
+            placeholder = { Text("Enter the sender's name") },
+            modifier = Modifier
+                .fillMaxWidth(),
+            singleLine = true,
+            supportingText = {
+                Text("Required")
+            }
+        )
+
+        OutlinedTextField(
             value = uiState.smsText,
             onValueChange = viewModel::onSmsTextChanged,
             label = { Text("SMS Text") },
@@ -82,7 +95,7 @@ fun SMSEntityExtractorScreen(
         ) {
             Button(
                 onClick = viewModel::extractEntities,
-                enabled = uiState.smsText.isNotBlank() && uiState.extractionResult !is ExtractionResult.Loading,
+                enabled = uiState.smsText.isNotBlank() && uiState.senderName.isNotBlank() && uiState.extractionResult !is ExtractionResult.Loading,
                 modifier = Modifier.weight(1f)
             ) {
                 Text("Extract Entities")
