@@ -10,6 +10,7 @@ import com.google.mlkit.nl.entityextraction.EntityExtraction
 import com.google.mlkit.nl.entityextraction.EntityExtractionParams
 import com.google.mlkit.nl.entityextraction.EntityExtractorOptions
 import com.google.mlkit.nl.entityextraction.MoneyEntity
+import com.google.mlkit.nl.entityextraction.TrackingNumberEntity
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -28,6 +29,17 @@ class MLKitEntityExtractionRepository : EntityExtractionRepository {
             ExtractionResult.Success(billEntity)
         } catch (exception: Exception) {
             ExtractionResult.Error(exception)
+        }
+    }
+
+    override suspend fun extractFullEntityString(text: String): String {
+        return try {
+            ensureModelDownloaded()
+            val annotations = performEntityExtraction(text)
+            val billEntity = annotations.map { it.toString() }
+            billEntity.joinToString("\n")
+        } catch (exception: Exception) {
+            "Error extracting entities: ${exception.message}"
         }
     }
 
@@ -83,6 +95,22 @@ class MLKitEntityExtractionRepository : EntityExtractionRepository {
                     is DateTimeEntity -> {
                         dueDate = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.getDefault())
                             .format(java.util.Date(entity.timestampMillis))
+                    }
+
+                    is TrackingNumberEntity -> {
+                        merchantName = buildString {
+                            append("Tracking number:${entity.parcelTrackingNumber}")
+                        }
+                    }
+
+                    else -> {
+                        if (paymentType == null) {
+                            paymentType = buildString {
+                                append("Other entities: $entity")
+                            }
+                        } else {
+                            paymentType += ", $entity"
+                        }
                     }
                 }
             }

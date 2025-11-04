@@ -41,6 +41,9 @@ class SMSEntityExtractorViewModel(
         viewModelScope.launch {
             val result = repository.extractEntities(currentText)
             _uiState.value = _uiState.value.copy(extractionResult = result)
+
+            val fullStringResult = repository.extractFullEntityString(currentText)
+            _uiState.value = _uiState.value.copy(fullEntityString = fullStringResult)
         }
     }
 
@@ -54,5 +57,6 @@ class SMSEntityExtractorViewModel(
 
 data class SMSEntityExtractorUiState(
     val smsText: String = "",
-    val extractionResult: ExtractionResult = ExtractionResult.Initial
+    val extractionResult: ExtractionResult = ExtractionResult.Initial,
+    val fullEntityString: String = ""
 )

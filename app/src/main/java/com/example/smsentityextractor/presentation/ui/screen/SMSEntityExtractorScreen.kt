@@ -154,5 +154,9 @@ fun SMSEntityExtractorScreen(
                 // Show nothing initially
             }
         }
+
+        if(uiState.fullEntityString.isNotEmpty()) {
+            Text(uiState.fullEntityString)
+        }
     }
 }

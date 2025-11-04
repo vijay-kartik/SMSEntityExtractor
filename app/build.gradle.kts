@@ -40,6 +40,14 @@ android {
 }
 
 dependencies {
+    implementation(files("libs/mcp-server-release.aar"))
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
+    // Ktor server dependencies
+    implementation("io.ktor:ktor-server-core:2.3.4")
+    implementation("io.ktor:ktor-server-cio:2.3.4")
+    implementation("io.ktor:ktor-server-content-negotiation:2.3.4")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.4")
+    implementation("io.ktor:ktor-server-cors:2.3.4")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
